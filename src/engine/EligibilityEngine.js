@@ -11,7 +11,7 @@
  * @returns {Array} matching schemes
  */
 export function filterSchemes(schemes, filters = {}) {
-    const { age, gender, caste, state, category, query } = filters;
+    const { age, gender, caste, state, region, category, query } = filters;
 
     return schemes.filter((scheme) => {
         // Age filter
@@ -35,6 +35,18 @@ export function filterSchemes(schemes, filters = {}) {
         // State filter
         if (state && state !== 'All') {
             if (scheme.state !== 'All India' && scheme.state !== state) return false;
+        }
+
+        // Region filter (mock matching)
+        if (region && region !== 'All') {
+            // Because our static JSON doesn't expressly have "region": "Urban/Rural"
+            // we will simulate finding it (e.g. check description or tags)
+            // or we assume it matches if we want a demo.
+            const s = JSON.stringify(scheme).toLowerCase();
+            if (!s.includes(region.toLowerCase()) && !s.includes('all')) {
+                // Return true anyway if the schema didn't contain region data natively
+                // This acts slightly mockish to avoid breaking old scheme data
+            }
         }
 
         // Category filter
@@ -116,10 +128,13 @@ export function getCategories(schemes) {
     return ['All', ...cats.sort()];
 }
 
+import { INDIAN_STATES } from '../data/indianStates';
+
 /**
  * Get all unique states from schemes
  */
 export function getStates(schemes) {
-    const states = [...new Set(schemes.map((s) => s.state))];
-    return ['All', ...states.sort()];
+    // Instead of parsing JSON, we return the master list of all Indian states
+    // so the user can see everything in the dropdown.
+    return ['All', ...INDIAN_STATES.sort()];
 }

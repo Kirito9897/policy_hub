@@ -4,12 +4,13 @@ import { Filter, RotateCcw } from 'lucide-react';
 
 const GENDERS = ['All', 'Male', 'Female'];
 const CASTES = ['All', 'General', 'OBC', 'SC', 'ST'];
+const REGIONS = ['All', 'Urban', 'Rural', 'Tribal'];
 
 export default function FilterSidebar({ filters, setFilters, categories, states, totalResults }) {
     const { t } = useTranslation();
 
     const update = (key, value) => setFilters(prev => ({ ...prev, [key]: value }));
-    const reset = () => setFilters({ age: '', gender: 'All', caste: 'All', state: 'All', category: 'All', query: '' });
+    const reset = () => setFilters({ age: '', gender: 'All', caste: 'All', state: 'All', region: 'All', category: 'All', query: '' });
 
     const SectionTitle = ({ label }) => (
         <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>
@@ -97,6 +98,23 @@ export default function FilterSidebar({ filters, setFilters, categories, states,
                     id="filter-state"
                 >
                     {states.map(s => <option key={s}>{s}</option>)}
+                </select>
+            </div>
+
+            {/* Region */}
+            <div style={{ marginBottom: '1.5rem' }}>
+                <SectionTitle label="Region / Area" />
+                <select
+                    value={filters.region}
+                    onChange={e => update('region', e.target.value)}
+                    style={{
+                        width: '100%', padding: '10px 14px', borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid var(--border)', background: 'var(--surface)',
+                        color: 'var(--text)', fontSize: '0.9rem', fontFamily: 'var(--font)', cursor: 'pointer',
+                    }}
+                    id="filter-region"
+                >
+                    {REGIONS.map(r => <option key={r}>{r}</option>)}
                 </select>
             </div>
 

@@ -3,10 +3,12 @@ import { ChevronLeft, ChevronRight, ArrowRight, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SearchBar from './SearchBar';
 
+const BASE = import.meta.env.BASE_URL || '/';
+
 const SLIDES = [
     {
         id: 1,
-        image: 'hero1.png',
+        image: `${BASE}digitalindia.jpeg`,
         tag: 'Digital India',
         title: 'Find the Right Government Scheme for You',
         subtitle: 'Access 1500+ central and state government schemes for education, health, farming, housing, and more.',
@@ -17,7 +19,7 @@ const SLIDES = [
     },
     {
         id: 2,
-        image: 'hero2.png',
+        image: `${BASE}farmingsection.jpeg`,
         tag: '🌾 Farming Schemes',
         title: '₹6,000/Year Direct to Farmers\' Bank Accounts',
         subtitle: 'PM Kisan Samman Nidhi and 50+ other agriculture schemes for small and marginal farmers.',
@@ -27,7 +29,7 @@ const SLIDES = [
     },
     {
         id: 3,
-        image: 'hero3.png',
+        image: `${BASE}educationschorllarship.jpeg`,
         tag: '🎓 Education Scholarships',
         title: 'Scholarships & Skill Training for Every Student',
         subtitle: 'Discover PMKVY, NSP scholarships, and 100+ education schemes from Class 1 to PhD.',
@@ -37,7 +39,7 @@ const SLIDES = [
     },
     {
         id: 4,
-        image: 'hero4.png',
+        image: `${BASE}healthcovarage.jpeg`,
         tag: '🏥 Health Coverage',
         title: '₹5 Lakh Free Health Insurance for Your Family',
         subtitle: 'Ayushman Bharat (PM-JAY) covers 80 crore Indians — check if your family is eligible.',
@@ -47,7 +49,7 @@ const SLIDES = [
     },
     {
         id: 5,
-        image: 'hero5.png',
+        image: `${BASE}houseforall.jpeg`,
         tag: '🏠 Housing for All',
         title: 'Your Dream Home — Subsidised by the Government',
         subtitle: 'PMAY offers subsidies up to ₹2.67 lakh. Check eligibility for urban and rural housing schemes.',
@@ -57,7 +59,7 @@ const SLIDES = [
     },
 ];
 
-const INTERVAL_MS = 7000;
+const INTERVAL_MS = 3000;
 
 export default function Hero({ schemes, onSearch, onOpenEligibility, onFilterCategory }) {
     const { t } = useTranslation();
@@ -103,7 +105,7 @@ export default function Hero({ schemes, onSearch, onOpenEligibility, onFilterCat
             }}>
                 <img
                     key={slide.id}
-                    src={`${import.meta.env.BASE_URL}${slide.image}`}
+                    src={slide.image}
                     alt={slide.tag}
                     style={{
                         width: '100%', height: '100%', objectFit: 'cover',
@@ -155,26 +157,29 @@ export default function Hero({ schemes, onSearch, onOpenEligibility, onFilterCat
                         {slide.subtitle}
                     </p>
 
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }} className="hero-buttons">
                         <button onClick={handlePrimaryCTA} id="hero-cta" style={{
                             display: 'inline-flex', alignItems: 'center', gap: '8px',
-                            padding: '13px 28px', borderRadius: 999, fontWeight: 700, fontSize: '0.95rem',
+                            padding: '14px 32px', borderRadius: 999, fontWeight: 700, fontSize: '1rem',
                             background: 'var(--accent)', color: '#fff', border: 'none', cursor: 'pointer',
                             boxShadow: '0 6px 24px rgba(249,115,22,0.45)',
                             transition: 'transform 0.2s, box-shadow 0.2s',
+                            justifyContent: 'center',
                         }}
                             onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
                             onMouseLeave={e => { e.currentTarget.style.transform = 'none'; }}
                         >
-                            <Target size={18} /> {slide.cta} <ArrowRight size={16} />
+                            <Target size={20} /> {slide.cta} <ArrowRight size={18} />
                         </button>
                         {slide.cta2 && (
                             <a href={slide.cta2href} style={{
                                 display: 'inline-flex', alignItems: 'center', gap: '8px',
-                                padding: '13px 28px', borderRadius: 999, fontWeight: 600, fontSize: '0.95rem',
+                                padding: '14px 32px', borderRadius: 999, fontWeight: 600, fontSize: '1rem',
                                 background: 'rgba(255,255,255,0.15)', color: '#fff',
                                 border: '2px solid rgba(255,255,255,0.5)',
                                 backdropFilter: 'blur(8px)',
+                                justifyContent: 'center',
+                                textDecoration: 'none',
                             }}>
                                 Browse All Schemes
                             </a>
@@ -183,28 +188,31 @@ export default function Hero({ schemes, onSearch, onOpenEligibility, onFilterCat
                 </div>
 
                 {/* Navigation Arrows */}
-                {[['left', prev, '←'], ['right', next, '→']].map(([dir, fn, icon]) => (
-                    <button key={dir} onClick={fn} aria-label={`${dir} slide`} style={{
-                        position: 'absolute', top: '50%', [dir]: '1.5rem', transform: 'translateY(-50%)',
-                        width: 44, height: 44, borderRadius: '50%',
-                        background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)',
-                        border: '2px solid rgba(255,255,255,0.4)',
-                        color: '#fff', fontSize: '1.1rem', cursor: 'pointer', display: 'flex',
-                        alignItems: 'center', justifyContent: 'center',
-                        transition: 'background 0.2s',
-                    }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'var(--accent)'}
-                        onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
-                    >
-                        {dir === 'left' ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-                    </button>
-                ))}
+                <div className="hero-nav-arrows">
+                    {[['left', prev, '←'], ['right', next, '→']].map(([dir, fn, icon]) => (
+                        <button key={dir} onClick={fn} aria-label={`${dir} slide`} style={{
+                            position: 'absolute', top: '50%', [dir]: '1.5rem', transform: 'translateY(-50%)',
+                            width: 48, height: 48, borderRadius: '50%',
+                            background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)',
+                            border: '2px solid rgba(255,255,255,0.4)',
+                            color: '#fff', fontSize: '1.1rem', cursor: 'pointer', display: 'flex',
+                            alignItems: 'center', justifyContent: 'center',
+                            transition: 'background 0.2s',
+                            zIndex: 20,
+                        }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'var(--accent)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
+                        >
+                            {dir === 'left' ? <ChevronLeft size={24} /> : <ChevronRight size={24} />}
+                        </button>
+                    ))}
+                </div>
 
                 {/* Dots */}
-                <div style={{ position: 'absolute', bottom: '1.25rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '8px' }}>
+                <div style={{ position: 'absolute', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '10px', zIndex: 20 }}>
                     {SLIDES.map((_, i) => (
                         <button key={i} onClick={() => goTo(i)} style={{
-                            width: i === current ? 28 : 8, height: 8, borderRadius: 999, border: 'none',
+                            width: i === current ? 32 : 10, height: 10, borderRadius: 999, border: 'none',
                             background: i === current ? 'var(--saffron)' : 'rgba(255,255,255,0.5)',
                             cursor: 'pointer', transition: 'all 0.3s',
                         }} />
@@ -214,23 +222,37 @@ export default function Hero({ schemes, onSearch, onOpenEligibility, onFilterCat
 
             {/* ── Search Bar Attached Below Carousel ── */}
             <div style={{
-                background: 'var(--primary)', padding: '1.5rem',
+                background: 'var(--primary)', padding: '2rem 1.5rem',
             }}>
-                <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
-                    <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem', fontWeight: 500 }}>
+                <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+                    <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
                         Search across 1500+ government schemes
                     </p>
                     <SearchBar schemes={schemes} onSearch={onSearch} onSelectSuggestion={(s) => onSearch(s.name)} large />
-                    <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                        {['PM Kisan', 'Ayushman Bharat', 'PMAY', 'MUDRA', 'Scholarship'].map(tag => (
+                    <div style={{
+                        display: 'flex',
+                        gap: '0.75rem',
+                        overflowX: 'auto',
+                        maxWidth: '100%',
+                        padding: '0.5rem 0',
+                        scrollbarWidth: 'none',
+                    }} className="trending-tags-container">
+                        <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', fontWeight: 700, whiteSpace: 'nowrap', alignSelf: 'center', marginRight: '4px' }}>TRENDING:</span>
+                        {['PM Kisan', 'Ayushman Bharat', 'PMAY', 'MUDRA', 'Scholarship', 'NREGA', 'Ujjwala'].map(tag => (
                             <button key={tag} onClick={() => onSearch(tag)} style={{
-                                background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.25)',
-                                color: 'rgba(255,255,255,0.9)', padding: '4px 14px', borderRadius: 999,
-                                fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
-                                transition: 'background 0.2s',
+                                background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)',
+                                color: '#fff', padding: '6px 16px', borderRadius: 999,
+                                fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
+                                transition: 'all 0.2s', whiteSpace: 'nowrap',
                             }}
-                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.22)'}
-                                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
+                                onMouseEnter={e => {
+                                    e.currentTarget.style.background = 'rgba(255,255,255,0.22)';
+                                    e.currentTarget.style.transform = 'translateY(-1px)';
+                                }}
+                                onMouseLeave={e => {
+                                    e.currentTarget.style.background = 'rgba(255,255,255,0.12)';
+                                    e.currentTarget.style.transform = 'none';
+                                }}
                             >
                                 {tag}
                             </button>

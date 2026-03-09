@@ -7,7 +7,7 @@ import FilterSidebar from './FilterSidebar';
 import SchemeCard from './SchemeCard';
 import SearchBar from './SearchBar';
 
-const INIT_FILTERS = { age: '', gender: 'All', caste: 'All', state: 'All', category: 'All', query: '' };
+const INIT_FILTERS = { age: '', gender: 'All', caste: 'All', state: 'All', region: 'All', category: 'All', query: '' };
 const PAGE_SIZE = 12;
 
 export default function SchemesPage({ initialQuery, initialCategory, initialEligibility, compareList, onToggleCompare, onBack }) {
@@ -24,7 +24,7 @@ export default function SchemesPage({ initialQuery, initialCategory, initialElig
     const categories = useMemo(() => getCategories(schemesData), []);
     const states = useMemo(() => getStates(schemesData), []);
     const filtered = useMemo(() => filterSchemes(schemesData, filters), [filters]);
-    const hasFilter = filters.age || filters.gender !== 'All' || filters.caste !== 'All' || filters.state !== 'All' || filters.category !== 'All' || filters.query;
+    const hasFilter = filters.age || filters.gender !== 'All' || filters.caste !== 'All' || filters.state !== 'All' || filters.region !== 'All' || filters.category !== 'All' || filters.query;
 
     const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
     const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);

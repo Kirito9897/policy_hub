@@ -9,13 +9,14 @@ const NAV_ITEMS = [
     { key: 'about', href: '#about', label: 'About' },
 ];
 
-export default function Header({ theme, setTheme, onOpenEligibility, onGoHome, onGoSchemes }) {
+export default function Header({ theme, setTheme, isLoggedIn, onLogout, onOpenEligibility, onGoHome, onGoSchemes, onGoAbout, onGoLogin }) {
     const { i18n } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [langMenuOpen, setLangMenuOpen] = useState(false);
 
-    const cycleTheme = () => {
-        const order = ['light', 'dark'];
-        setTheme(order[(order.indexOf(theme) + 1) % order.length]);
+    const toggleLang = (code) => {
+        i18n.changeLanguage(code);
+        setLangMenuOpen(false);
     };
 
     return (
@@ -51,6 +52,7 @@ export default function Header({ theme, setTheme, onOpenEligibility, onGoHome, o
                             { label: 'Home', action: onGoHome },
                             { label: 'Browse Schemes', action: onGoSchemes },
                             { label: 'Check Eligibility', action: onOpenEligibility },
+                            { label: 'About', action: onGoAbout },
                         ].map((item) => (
                             <button
                                 key={item.label}
@@ -70,14 +72,77 @@ export default function Header({ theme, setTheme, onOpenEligibility, onGoHome, o
 
                     {/* Right Controls */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
-                        {/* Dark mode */}
-                        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={{
-                            width: 36, height: 36, borderRadius: 8, background: 'var(--primary-light)',
-                            border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            cursor: 'pointer', color: 'var(--primary)',
-                        }}>
-                            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-                        </button>
+                        {/* Custom Language Dropdown */}
+                        <div style={{ position: 'relative' }}>
+                            <button
+                                onClick={() => setLangMenuOpen(!langMenuOpen)}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: '6px',
+                                    padding: '8px 12px', borderRadius: 8,
+                                    background: 'var(--surface)', border: '1px solid var(--border)',
+                                    color: 'var(--text)', fontWeight: 600, fontSize: '0.87rem',
+                                    cursor: 'pointer', transition: 'all 0.2s',
+                                    boxShadow: 'var(--shadow-card)'
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.boxShadow = 'var(--shadow-hover)'; }}
+                                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'var(--shadow-card)'; }}
+                            >
+                                <Globe size={16} color="var(--primary)" />
+                                <span className="hide-on-mobile">{i18n.language.toUpperCase()}</span>
+                                <ChevronDown size={14} color="var(--text-muted)" />
+                            </button>
+
+                            {langMenuOpen && (
+                                <div style={{
+                                    position: 'absolute', top: '110%', right: 0,
+                                    background: 'var(--surface)', border: '1px solid var(--border)',
+                                    borderRadius: 12, padding: '8px', width: 140,
+                                    boxShadow: 'var(--shadow-hover)', zIndex: 1000,
+                                    display: 'flex', flexDirection: 'column', gap: '2px'
+                                }}>
+                                    {[
+                                        { code: 'en', label: 'English' },
+                                        { code: 'hi', label: 'हिंदी' },
+                                        { code: 'mr', label: 'मराठी' },
+                                        { code: 'gu', label: 'ગુજરાતી' },
+                                        { code: 'ta', label: 'தமிழ்' },
+                                        { code: 'te', label: 'తెలుగు' },
+                                    ].map(lang => (
+                                        <button
+                                            key={lang.code}
+                                            onClick={() => toggleLang(lang.code)}
+                                            style={{
+                                                padding: '8px 12px', borderRadius: 8,
+                                                background: i18n.language === lang.code ? 'var(--primary-light)' : 'none',
+                                                border: 'none', textAlign: 'left', cursor: 'pointer',
+                                                fontSize: '0.9rem', color: i18n.language === lang.code ? 'var(--primary)' : 'var(--text)',
+                                                fontWeight: 500, transition: 'background 0.2s',
+                                                display: 'flex', alignItems: 'center',
+                                            }}
+                                            onMouseEnter={e => { e.currentTarget.style.background = 'var(--primary-light)'; e.currentTarget.style.color = 'var(--primary)'; }}
+                                            onMouseLeave={e => { if (i18n.language !== lang.code) { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text)'; } }}
+                                        >
+                                            {lang.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Auth Button */}
+                        <div className="hide-on-mobile">
+                            {isLoggedIn ? (
+                                <button onClick={onLogout} style={{
+                                    padding: '8px 16px', borderRadius: 8, color: 'var(--text)', fontWeight: 600,
+                                    fontSize: '0.85rem', background: 'none', border: '1px solid var(--border)', cursor: 'pointer'
+                                }}>Logout</button>
+                            ) : (
+                                <button onClick={onGoLogin} style={{
+                                    padding: '8px 16px', borderRadius: 8, color: 'var(--primary)', fontWeight: 700,
+                                    fontSize: '0.85rem', background: 'var(--primary-light)', border: 'none', cursor: 'pointer'
+                                }}>Login</button>
+                            )}
+                        </div>
 
                         {/* CTA */}
                         <button onClick={onOpenEligibility} style={{
@@ -100,18 +165,77 @@ export default function Header({ theme, setTheme, onOpenEligibility, onGoHome, o
                     </div>
                 </div>
 
-                {/* Mobile Menu */}
-                {menuOpen && (
-                    <div style={{ borderTop: '1px solid var(--border)', padding: '1rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {['Home', 'Browse Schemes', 'Categories', 'About'].map(l => (
-                            <a key={l} href="#" onClick={() => setMenuOpen(false)} style={{ padding: '10px 12px', borderRadius: 8, color: 'var(--text)', fontWeight: 500, fontSize: '0.95rem' }}>
-                                {l}
-                            </a>
+                {/* Mobile Menu Panel */}
+                <div style={{
+                    position: 'fixed', top: 0, right: menuOpen ? 0 : '-100%',
+                    width: 'min(300px, 85vw)', height: '100vh',
+                    background: 'var(--surface)', zIndex: 1000,
+                    boxShadow: '-4px 0 20px rgba(0,0,0,0.1)',
+                    transition: 'right 0.3s ease-in-out',
+                    display: 'flex', flexDirection: 'column',
+                    padding: '1.5rem',
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
+                        <div style={{ fontWeight: 800, color: 'var(--primary)' }}>SarkariHub</div>
+                        <button onClick={() => setMenuOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text)' }}>
+                            <X size={24} />
+                        </button>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {[
+                            { label: 'Home', action: onGoHome },
+                            { label: 'Browse Schemes', action: onGoSchemes },
+                            { label: 'Check Eligibility', action: onOpenEligibility },
+                            { label: 'About', action: onGoAbout },
+                        ].map((item) => (
+                            <button
+                                key={item.label}
+                                onClick={() => { item.action(); setMenuOpen(false); }}
+                                style={{
+                                    textAlign: 'left', padding: '12px 16px', borderRadius: 10,
+                                    background: 'none', border: 'none', cursor: 'pointer',
+                                    fontSize: '1rem', fontWeight: 600, color: 'var(--text)',
+                                    transition: 'background 0.2s',
+                                }}
+                            >
+                                {item.label}
+                            </button>
                         ))}
-                        <button onClick={() => { onOpenEligibility(); setMenuOpen(false); }} style={{ marginTop: '8px', padding: '12px', borderRadius: 999, background: 'var(--accent)', color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer' }}>
+                    </div>
+
+                    <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {isLoggedIn ? (
+                            <button onClick={() => { onLogout(); setMenuOpen(false); }} style={{
+                                padding: '14px', borderRadius: 12, background: 'var(--surface)',
+                                border: '1px solid var(--border)', color: 'var(--text)', fontWeight: 700, cursor: 'pointer'
+                            }}>Logout Account</button>
+                        ) : (
+                            <button onClick={() => { onGoLogin(); setMenuOpen(false); }} style={{
+                                padding: '14px', borderRadius: 12, background: 'var(--primary)',
+                                color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer'
+                            }}>Login / Sign Up</button>
+                        )}
+                        <button onClick={() => { onOpenEligibility(); setMenuOpen(false); }} style={{
+                            padding: '14px', borderRadius: 12, background: 'var(--accent)',
+                            color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer',
+                            boxShadow: '0 4px 12px rgba(249,115,22,0.3)',
+                        }}>
                             Find My Scheme →
                         </button>
                     </div>
+                </div>
+
+                {/* Overlay */}
+                {menuOpen && (
+                    <div
+                        onClick={() => setMenuOpen(false)}
+                        style={{
+                            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
+                            backdropFilter: 'blur(4px)', zIndex: 999,
+                            animation: 'fadeIn 0.3s ease',
+                        }}
+                    />
                 )}
             </div>
         </header>

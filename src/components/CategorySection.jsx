@@ -1,5 +1,5 @@
-import React from 'react';
-import { Sprout, HeartPulse, GraduationCap, Home, Briefcase, Users, Shield, Wheat, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sprout, HeartPulse, GraduationCap, Home, Briefcase, Users, Shield, Wheat, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 
 const CATEGORIES = [
     { name: 'Farming', icon: Sprout, color: '#16A34A', bg: '#DCFCE7', emoji: '🌾', desc: 'PM-Kisan, Fasal Bima & more' },
@@ -13,6 +13,18 @@ const CATEGORIES = [
 ];
 
 export default function CategorySection({ onSelectCategory }) {
+    const [isMobile, setIsMobile] = useState(false);
+    const [showAll, setShowAll] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    const visibleCategories = isMobile && !showAll ? CATEGORIES.slice(0, 4) : CATEGORIES;
+
     return (
         <section id="categories" className="section" style={{ background: 'var(--bg)' }}>
             <div className="section-container">
@@ -21,7 +33,7 @@ export default function CategorySection({ onSelectCategory }) {
                         <h2 className="section-title">Browse by <span>Category</span></h2>
                         <p className="section-subtitle">Choose a category to see matching schemes instantly</p>
                     </div>
-                    <button className="view-all-btn" onClick={() => onSelectCategory('All')}>
+                    <button className="view-all-btn hide-on-mobile" onClick={() => onSelectCategory('All')}>
                         View All <ArrowRight size={14} />
                     </button>
                 </div>
@@ -31,8 +43,7 @@ export default function CategorySection({ onSelectCategory }) {
                     gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
                     gap: '1rem',
                 }}>
-                    {CATEGORIES.map((cat, i) => {
-                        const Icon = cat.icon;
+                    {visibleCategories.map((cat, i) => {
                         return (
                             <button
                                 key={cat.name}
@@ -59,7 +70,6 @@ export default function CategorySection({ onSelectCategory }) {
                                     e.currentTarget.style.borderColor = 'var(--border)';
                                 }}
                             >
-                                {/* Icon Circle */}
                                 <div style={{
                                     width: 52, height: 52, borderRadius: 14, flexShrink: 0,
                                     background: cat.bg,
@@ -67,7 +77,6 @@ export default function CategorySection({ onSelectCategory }) {
                                 }}>
                                     <span style={{ fontSize: '1.6rem' }}>{cat.emoji}</span>
                                 </div>
-                                {/* Text */}
                                 <div>
                                     <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text)', marginBottom: '2px' }}>
                                         {cat.name}
@@ -80,6 +89,33 @@ export default function CategorySection({ onSelectCategory }) {
                         );
                     })}
                 </div>
+
+                {isMobile && (
+                    <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+                        <button
+                            onClick={() => setShowAll(!showAll)}
+                            style={{
+                                padding: '10px 24px',
+                                borderRadius: 999,
+                                background: 'var(--primary-light)',
+                                color: 'var(--primary)',
+                                fontWeight: 700,
+                                border: '1px solid var(--primary-mid)',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                transition: 'all 0.2s',
+                            }}
+                        >
+                            {showAll ? (
+                                <><ChevronUp size={18} /> Show Less</>
+                            ) : (
+                                <><ChevronDown size={18} /> Show More Categories</>
+                            )}
+                        </button>
+                    </div>
+                )}
             </div>
         </section>
     );
